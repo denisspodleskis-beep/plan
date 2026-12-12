@@ -144,6 +144,9 @@ function stayOn(iso, src) {
   return row[dow(iso)] || '';
 }
 const stayEmpty = (s) => !Object.keys(s.marks || {}).length && !s.stayOverrides.length && s.stay.a.every((x) => !x) && (s.stay.mode !== 'biweekly' || s.stay.b.every((x) => !x));
+/* Official holidays: day-off entries whose name starts with «Праздник». */
+function holOn(iso) { const a = state.daysOff; for (let i = 0; i < a.length; i++) { const o = a[i]; if (o && isIso(o.from) && /^праздник/i.test(o.t || '') && iso >= o.from && iso <= (isIso(o.to) ? o.to : o.from)) return o; } return null; }
+const holName = (o) => (o.t || '').replace(/^праздник\s*[:\-—]?\s*/i, '') || 'Праздник';
 function offOn(iso) { const a = state.daysOff; for (let i = 0; i < a.length; i++) { const o = a[i]; if (o && isIso(o.from) && iso >= o.from && iso <= (isIso(o.to) ? o.to : o.from)) return o; } return null; }
 function lessonsOn(iso) {
   const w = dow(iso);
@@ -285,7 +288,8 @@ function dayView() {
   const info = iso === NOW.date ? nowInfo(L.concat(rest)) : null;
   const curKey = info ? info.key : '';
   lastNow = info ? info.text : '';
-  let h = '<div class="day">' + stayBanner(stayOn(iso));
+  const H = holOn(iso);
+  let h = '<div class="day">' + (H ? '<p class="hol-badge big">Праздник, выходной · ' + esc(holName(H)) + '</p>' : '') + stayBanner(stayOn(iso));
   if (editable()) h += markRow(iso);
   if (iso === NOW.date) h += packCall();
   if (info) h += '<p class="nowline">' + esc(info.text) + '</p>';
@@ -314,11 +318,11 @@ function weekDay(iso) {
   const inline = L.length ? '<span class="wk-time">' + fmtR(L[0].s, L[L.length - 1].e) + '</span> ' + L.map((l) => esc(l.t)).join(' · ') : none;
   const list = L.length ? '<span class="wk-range">' + fmtR(L[0].s, L[L.length - 1].e) + '</span>' + L.map((l) => '<span class="wl"><i>' + l.n + '</i><span>' + esc(l.t) + '</span></span>').join('') : '<span class="quiet">' + none + '</span>';
   const chips = rest.map((x) => '<span class="chip ' + x.kind + '">' + esc(x.t) + (fmtT(x.s) ? ' · ' + fmtT(x.s) : '') + '</span>').join('');
-  const st = stayShort(v);
-  return '<button type="button" class="wk-day' + (isT ? ' today' : '') + '" data-act="open" data-d="' + iso + '"><span class="wk-in">'
+  const st = stayShort(v), H = holOn(iso);
+  return '<button type="button" class="wk-day' + (isT ? ' today' : '') + (H ? ' hol' : '') + '" data-act="open" data-d="' + iso + '"><span class="wk-in">'
     + '<span class="tile ' + sClass(v) + '"><span class="tile-wd">' + WD[w] + '</span><span class="tile-d">' + ymd(iso).d + '</span></span>'
     + '<span class="wk-body">' + (isT || st ? '<span class="wk-stay">' + (isT ? '<span class="pill">сегодня</span>' : '') + esc(cap(st)) + '</span>' : '')
-    + '<span class="wk-inline' + (L.length ? '' : ' quiet') + '">' + inline + '</span><span class="wk-list">' + list + '</span>'
+    + (H ? '<span class="hol-badge">Праздник · ' + esc(holName(H)) + '</span>' : '') + '<span class="wk-inline' + (L.length ? '' : ' quiet') + '">' + inline + '</span><span class="wk-list">' + list + '</span>'
     + (chips ? '<span class="chips">' + chips + '</span>' : '') + '</span></span></button>';
 }
 function weekView() {
@@ -335,13 +339,14 @@ function monthCell(iso, inMonth) {
   if (iso === NOW.date) cls.push('today');
   const ed = editable();
   if (ed && picked[iso]) cls.push('picked');
-  const isOff = off && w < 5;
+  const isOff = off && w < 5, H = holOn(iso);
   if (isOff) cls.push('off');
-  const label = [fmtD(iso), WDF[w], stayShort(v), isOff ? (off.t || 'уроков нет') : ''].concat(C.map((c) => 'кружок: ' + c.t), P.map((p) => 'план: ' + p.t)).filter(Boolean).join(', ');
+  if (H) cls.push('hol');
+  const label = [fmtD(iso), WDF[w], stayShort(v), H ? 'праздник, выходной: ' + holName(H) : '', isOff && !H ? (off.t || 'уроков нет') : ''].concat(C.map((c) => 'кружок: ' + c.t), P.map((p) => 'план: ' + p.t)).filter(Boolean).join(', ');
   return '<button type="button" class="' + cls.join(' ') + '" data-act="' + (ed ? 'pick' : 'open') + '" data-d="' + iso + '"' + (ed ? ' aria-pressed="' + !!picked[iso] + '"' : '') + ' aria-label="' + esc(label) + '">' + (ed && picked[iso] ? '<span class="mo-chk" aria-hidden="true">' + IC_OK + '</span>' : '') + '<span class="mo-in">'
     + '<span class="mo-top"><span class="mo-d">' + ymd(iso).d + '</span><span class="mo-who">' + esc(stayLetters(v)) + '</span></span>'
     + '<span class="mo-marks">' + C.map(() => '<i class="mk club"></i>').join('') + P.map(() => '<i class="mk plan"></i>').join('') + '</span>'
-    + '<span class="mo-text">' + (isOff ? '<span>' + esc(off.t || 'Уроков нет') + '</span>' : '') + C.map((c) => '<span>' + (fmtT(c.s) ? fmtT(c.s) + ' ' : '') + esc(c.t) + '</span>').join('') + P.map((p) => '<span>' + esc(p.t) + '</span>').join('') + '</span>'
+    + '<span class="mo-text">' + (H ? '<span class="hol-t">' + esc(holName(H)) + '</span>' : isOff ? '<span>' + esc(off.t || 'Уроков нет') + '</span>' : '') + C.map((c) => '<span>' + (fmtT(c.s) ? fmtT(c.s) + ' ' : '') + esc(c.t) + '</span>').join('') + P.map((p) => '<span>' + esc(p.t) + '</span>').join('') + '</span>'
     + '</span></button>';
 }
 function monthView() {
@@ -365,7 +370,7 @@ function monthView() {
 function legend(month, seen) {
   const P = state.people;
   const half = (v) => (seen && seen[v] ? '<span class="lg"><i class="sw ' + sClass(v) + '"></i>' + esc(stayLetters(v) + ' — ' + stayLong(v)) + '</span>' : '');
-  return '<div class="legend"><span class="lg"><i class="sw s-nn"></i>у ' + esc(P.n.gen) + '</span><span class="lg"><i class="sw s-dd"></i>у ' + esc(P.d.gen) + '</span>' + half('nd') + half('dn') + '<span class="lg"><i class="mk club"></i>кружок</span><span class="lg"><i class="mk plan"></i>план</span>' + (month ? '<span class="lg"><i class="sw hatch"></i>уроков нет</span>' : '') + '</div>';
+  return '<div class="legend"><span class="lg"><i class="sw s-nn"></i>у ' + esc(P.n.gen) + '</span><span class="lg"><i class="sw s-dd"></i>у ' + esc(P.d.gen) + '</span>' + half('nd') + half('dn') + '<span class="lg"><i class="mk club"></i>кружок</span><span class="lg"><i class="mk plan"></i>план</span>' + (month ? '<span class="lg"><i class="sw hatch"></i>уроков нет</span><span class="lg"><i class="sw holsw"></i>праздник, выходной</span>' : '') + '</div>';
 }
 
 /* ---------- packing for a move between the two homes ---------- */

@@ -22,7 +22,7 @@ img{max-width:100%}
   --nat-bg:#D8F2EF;--nat-ink:#0A5753;
   --den-bg:#FCE8C6;--den-ink:#734500;
   --club:#6B4BE0;--club-bg:#EAE5FF;--club-ink:#3F29A3;
-  --plan:#DB3F78;--plan-bg:#FDE2EB;--plan-ink:#951A49;
+  --plan:#DB3F78;--plan-bg:#FDE2EB;--plan-ink:#951A49;--hol:#D92D20;
   --warn-bg:#FFF3D2;--warn-ink:#6A4900;--warn-line:#E9C877;
   --display:"Unbounded","Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -33,7 +33,7 @@ img{max-width:100%}
   --nat-bg:#0F3B3A;--nat-ink:#A9F1EA;
   --den-bg:#40300F;--den-ink:#FFDD9C;
   --club:#A08AFF;--club-bg:#2A2358;--club-ink:#D6CCFF;
-  --plan:#FF7BA6;--plan-bg:#4B1A31;--plan-ink:#FFC6D9;
+  --plan:#FF7BA6;--plan-bg:#4B1A31;--plan-ink:#FFC6D9;--hol:#FF6B5E;
   --warn-bg:#3A2F10;--warn-ink:#FFE19A;--warn-line:#6B5720;
   color-scheme:dark}}
 :root[data-theme="dark"]{
@@ -41,7 +41,7 @@ img{max-width:100%}
   --nat-bg:#0F3B3A;--nat-ink:#A9F1EA;
   --den-bg:#40300F;--den-ink:#FFDD9C;
   --club:#A08AFF;--club-bg:#2A2358;--club-ink:#D6CCFF;
-  --plan:#FF7BA6;--plan-bg:#4B1A31;--plan-ink:#FFC6D9;
+  --plan:#FF7BA6;--plan-bg:#4B1A31;--plan-ink:#FFC6D9;--hol:#FF6B5E;
   --warn-bg:#3A2F10;--warn-ink:#FFE19A;--warn-line:#6B5720;
   color-scheme:dark}
 
@@ -304,3 +304,15 @@ details[open]>summary .chev{transform:rotate(180deg)}
 .pickbar .quick .btn{min-height:36px;padding-block:7px}
 .pickbar .save-msg{flex:none}
 @media (min-width:720px){.pickbar .pick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* official holidays */
+.mo-cell.hol{border-color:var(--hol);box-shadow:inset 0 0 0 1px var(--hol)}
+.mo-cell.hol .mo-d{color:var(--hol);font-weight:800}
+.mo-cell.hol::before{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--hol)}
+.mo-cell.hol.picked::before{display:none}
+.mo-text .hol-t{color:var(--hol);font-weight:600}
+.wk-day.hol{border-color:var(--hol)}
+.wk-day.hol .tile-d,.wk-day.hol .tile-wd{color:var(--hol)}
+.hol-badge{display:inline-block;align-self:flex-start;background:var(--hol);color:#fff;border-radius:999px;padding:3px 10px;font:600 12px/1.3 var(--body);margin:2px 0}
+.hol-badge.big{font-size:14px;padding:6px 12px;margin:0}
+.sw.holsw{background:transparent;border:2px solid var(--hol)}
