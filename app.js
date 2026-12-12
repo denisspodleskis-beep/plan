@@ -155,8 +155,10 @@ function lessonsOn(iso) {
   state.bells.forEach((b, i) => { const t = String(row[i] == null ? '' : row[i]).trim(); if (t) out.push({ kind: 'lesson', key: 'L' + i, n: i + 1, s: b[0] || '', e: b[1] || '', t: t }); });
   return out;
 }
+/* Clubs do not meet on official holidays. */
 function clubsOn(iso) {
   const w = dow(iso) + 1, out = [];
+  if (holOn(iso)) return out;
   state.clubs.forEach((c, i) => { if (c && c.t && (c.days || []).indexOf(w) >= 0) out.push({ kind: 'club', key: 'C' + i, t: c.t, s: c.s || '', e: c.e || '', note: c.where || '', more: c.note || '', urlTo: safeUrl(c.urlTo), urlBack: safeUrl(c.urlBack) }); });
   return out.sort(byStart);
 }
